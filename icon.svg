@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="crispEdges">
+  <defs>
+    <radialGradient id="sun" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#ffd24a"/>
+      <stop offset=".62" stop-color="#ff8a2a"/>
+      <stop offset="1" stop-color="#9f321b"/>
+    </radialGradient>
+    <pattern id="scan" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 7.5h8" stroke="#190d20" stroke-opacity=".16"/>
+    </pattern>
+  </defs>
+  <rect width="512" height="512" rx="72" fill="#1a1030"/>
+  <circle cx="256" cy="250" r="222" fill="url(#sun)"/>
+  <g fill="#ffd24a">
+    <path d="M244 24h24v30h-24zM465 238h24v24h-24zM24 238h24v24H24zM244 446h24v32h-24z"/>
+    <path d="M100 78h24v24h-24zM388 78h24v24h-24zM100 398h24v24h-24zM388 398h24v24h-24z"/>
+  </g>
+  <path d="M210 60h42v30h38V60h42v40h42v36h40v40h40v52h26v152h-34v42h-42v38h-56v34H198v-34h-56v-38h-42v-42H66V228h26v-52h40v-40h40v-36h38z" fill="#180d16"/>
+  <path d="M188 104h44v26h48v-26h44v30h40v34h40v42h28v116h-30v40h-38v36h-52v28H200v-28h-52v-36h-38v-40H80V210h28v-42h40v-34h40z" fill="#a83c17"/>
+  <path d="M196 132h44v20h32v24h-40v20h-36v-20h-20v-24h20zM272 152h44v-20h24v24h20v24h-36v20h-36v-20h-16z" fill="#ff9a2c"/>
+  <path d="M104 198h42v-24h40v18h34v24l-28 30-42-5-34-22h-12zM368 174h40v24h42v21h-12l-34 22-42 5-28-30v-24h34z" fill="#260d11"/>
+  <path d="M126 204h54l27 19-21 23-39-5-25-17zM386 204h-54l-27 19 21 23 39-5 25-17z" fill="#fff5a8"/>
+  <path d="M143 210h45l17 13-17 13h-34l-17-12zM369 210h-45l-17 13 17 13h34l17-12z" fill="#ffe84a"/>
+  <path d="M226 196h60v34h-18v30h34v26h24v54h-28v28h-84v-28h-28v-54h24v-26h34v-30h-18z" fill="#200d15"/>
+  <path d="M212 270h42v20h-52v-20zM258 270h42v20h52v20h-52v18h-42v-18h-52v-20h52z" fill="#d95a1c"/>
+  <path d="M218 316h76v26h-76z" fill="#100a14"/>
+  <path d="M228 316h14v18h-14zM270 316h14v18h-14zM249 337h14v10h-14z" fill="#fff1d0"/>
+  <path d="M216 116h28v10h-18v12h26v10h-36v-12h-10v-14h10z" fill="#ffd24a"/>
+  <path d="M310 116h-28v10h18v12h-26v10h36v-12h10v-14h-10z" fill="#ffd24a"/>
+  <g fill="#ffb347">
+    <path d="M104 254h20v22h-20zM388 254h20v22h-20z"/>
+    <path d="M148 292h18v18h-18zM346 292h18v18h-18z"/>
+  </g>
+  <rect width="512" height="512" rx="72" fill="url(#scan)"/>
+</svg>

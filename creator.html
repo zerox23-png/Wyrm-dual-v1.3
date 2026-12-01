@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wyrm Duel - Skin Creator</title>
+<style>
+body{font:13px "Courier New",monospace;background:#120a1e;color:#f4eeff;margin:0;padding:16px}
+h1{color:#ff8a2a;margin:0 0 10px;font-size:22px;letter-spacing:2px}
+h2{color:#ffd24a;font-size:14px;margin:4px 0 8px}
+.wrap{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;max-width:900px}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}}
+.box{background:#2a1a3a;border:2px solid #6a4a8a;border-radius:6px;padding:12px;margin-bottom:12px}
+input,select,button{font:inherit;background:#1a1030;color:#fff;border:2px solid #6a4a8a;border-radius:4px;padding:6px 8px}
+button{cursor:pointer}
+button:hover,button.on{background:#ff8a2a;color:#1a1030}
+button.pri{background:#ff8a2a;color:#1a1030;font-weight:bold}
+.hide{display:none!important}
+#cv{width:384px;max-width:100%;image-rendering:pixelated;background:#120a1e;border:2px solid #6a4a8a;touch-action:none;display:block}
+.pal{display:grid;grid-template-columns:repeat(6,28px);gap:6px;margin:6px 0}
+.sw{width:28px;height:28px;border:2px solid #6a4a8a;border-radius:4px;padding:0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.g{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;align-items:center}
+.g input,.g select{width:100%;box-sizing:border-box}
+#msg{color:#ffb12a;min-height:18px;margin:6px 0}
+small{color:#cdbfe8}
+#skinAnimationField small{display:block}
+</style>
+<base target="_blank">
+</head>
+<body>
+<h1>WYRM DUEL - SKIN CREATOR</h1>
+<div id="msg"></div>
+
+<div class="box" id="loginBox">
+  <h2>Log in</h2>
+  <div class="row">
+    <input id="an" placeholder="login name">
+    <input id="ap" type="password" placeholder="password">
+    <button id="lgn">LOG IN</button>
+  </div>
+  <small>Use the same name and password as in the game.</small>
+</div>
+<div class="row" id="logoutRow" style="margin:0 0 12px"><button id="logout">LOG OUT</button></div>
+
+<div class="wrap">
+  <div>
+    <canvas id="cv"></canvas>
+    <div class="row">
+      <button id="undo">UNDO</button>
+      <button id="clear">CLEAR</button>
+      <label><input id="sym" type="checkbox"> mirror (symmetry)</label>
+    </div>
+    <small>This is the in-game template. Draw directly on the character or sword.</small>
+  </div>
+
+  <div>
+    <div class="box">
+      <h2>Tools</h2>
+      <div class="row">
+        <button class="tool on" data-tool="draw">DRAW</button>
+        <button class="tool" data-tool="erase">ERASE</button>
+        <button class="tool" data-tool="fill">FILL</button>
+        <button class="tool" data-tool="pick">PICK</button>
+      </div>
+      <div class="row hide" id="skinShirtTools">
+        <label for="skinShirtColor">Skin shirt color</label>
+        <input id="skinShirtColor" type="color" value="#ff8a2a">
+        <button id="fillSkinShirt">APPLY TO SHIRT</button>
+      </div>
+      <small class="hide" id="skinShirtHint">Fills the shirt and sleeves; apply before adding details. Hand and skin colors stay unchanged.</small>
+      <div class="row">
+        <input id="col" type="color" value="#ff8a2a">
+        <small>Current color</small>
+      </div>
+      <div class="pal" id="pal"></div>
+    </div>
+
+    <div class="box">
+      <h2>Details</h2>
+      <div class="g">
+        <label>Name</label><input id="name" maxlength="24" placeholder="2 to 24 characters">
+        <label>Type</label>
+        <select id="cat">
+          <option value="skin">Skin</option>
+          <option value="hair">Hair</option>
+          <option value="shirt">Shirt</option>
+          <option value="pants">Pants</option>
+          <option value="sword">Sword</option>
+        </select>
+        <small class="hide"> </small><small id="catHint">Blank body - draw over it</small>
+        <label id="skinAnimationLabel">Skin animation</label>
+        <div id="skinAnimationField">
+          <select id="skinAnimation"><option value="">Default animation</option></select>
+          <small>Movement only; your drawing remains the skin.</small>
+          <small id="skinAnimationStatus">Log in to load game skins.</small>
+        </div>
+        <label>Trail color</label><input id="trail" type="color" value="#ffd24a">
+        <label>Trail capacity</label><div class="row"><input id="trailLength" type="range" min="0" max="16" step="1" value="6"><small id="trailLengthValue">6 (off at 0)</small></div>
+        <label>Trail strength</label><div class="row"><input id="trailOpacity" type="range" min="10" max="100" step="5" value="75"><small id="trailOpacityValue">75%</small></div>
+        <label>Trail origin</label><select id="trailFrom"><option value="tip">Blade tip</option><option value="middle">Blade middle</option><option value="hilt">Hilt</option></select>
+      </div>
+    </div>
+
+    <div class="box">
+      <h2>Save</h2>
+      <div class="row">
+        <button id="newBtn">NEW</button>
+        <select id="mine" style="min-width:160px"><option value="">My creations...</option></select>
+        <button id="load">LOAD</button>
+      </div>
+      <div class="row">
+        <button id="draft">SAVE DRAFT</button>
+        <button id="submit" class="pri">SUBMIT FOR REVIEW</button>
+      </div>
+      <small>Submitted creations stay pending until an admin approves them for the shop or a crate. Players design it; admins set price and rarity.</small>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>let T=0;const HS=[27,15,6];</script>
+<script src="render.js?v=19"></script>
+<script>
+/* same Firebase project as the game: keep in sync with i.html */
+const FB={apiKey:"AIzaSyC2DHZ7TPWjhcWrhploqr8-WaJBW2Gl8ZM",authDomain:"game-a4944.firebaseapp.com",databaseURL:"https://game-a4944-default-rtdb.europe-west1.firebasedatabase.app",projectId:"game-a4944",storageBucket:"game-a4944.firebasestorage.app",messagingSenderId:"61044227706",appId:"1:61044227706:web:94eaca9b4946bb6903c5c3"};
+if(!firebase.apps.length)firebase.initializeApp(FB);
+const auth=firebase.auth(),db=firebase.database();
+const $=id=>document.getElementById(id);
+
+const W=24,H=32,CELL=16;
+const PAL=['#ffd9b0','#e8b08a','#a8470a','#3a2210','#ff8a2a','#ffd24a','#7dff7a','#4ad0ff','#c77dff','#ff5c8a','#f4eeff','#180d16'];
+
+const cv=$('cv'),ctx=cv.getContext('2d');
+cv.width=W*CELL;cv.height=H*CELL;
+const templateCanvas=document.createElement('canvas');
+templateCanvas.width=48;templateCanvas.height=60;
+
+let grid=new Array(W*H).fill(null);
+let color='#ff8a2a',tool='draw',painting=false,undo=[],cid=null,createdAt=0,pendingSkinAnimation='';
+const LOCAL_DRAFT='wd-creator-local-draft-v1';
+
+function msg(t,ok){const m=$('msg');m.textContent=t;m.style.color=ok?'#7dff7a':'#ffb12a'}
+function cleanName(s){return (s||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'')}
+function emailOf(n){return n.trim().toLowerCase()+'@wyrm.game'}
+function persistLocalDraft(){
+  try{
+    localStorage.setItem(LOCAL_DRAFT,JSON.stringify({pixels:encode(),category:$('cat').value,name:$('name').value,skinAnimation:pendingSkinAnimation||$('skinAnimation').value,skinShirtColor:$('skinShirtColor').value,trail:$('trail').value,trailLength:$('trailLength').value,trailOpacity:$('trailOpacity').value,trailFrom:$('trailFrom').value}));
+  }catch(e){console.error('Could not save local creator draft:',e);msg('Local draft could not be saved: '+e.message)}
+}
+function restoreLocalDraft(){
+  try{
+    const data=JSON.parse(localStorage.getItem(LOCAL_DRAFT)||'null');
+    if(!data)return;
+    if(data.pixels)grid=decode(data.pixels);
+    if(['skin','hair','shirt','pants','sword'].includes(data.category))$('cat').value=data.category;
+    if(typeof data.name==='string')$('name').value=data.name.slice(0,24);
+    if(typeof data.skinAnimation==='string')pendingSkinAnimation=data.skinAnimation;
+    if(/^#[0-9a-fA-F]{6}$/.test(data.skinShirtColor||''))$('skinShirtColor').value=data.skinShirtColor;
+    if(/^#[0-9a-fA-F]{6}$/.test(data.trail||''))$('trail').value=data.trail;
+    if(Number.isInteger(Number(data.trailLength))&&Number(data.trailLength)>=0&&Number(data.trailLength)<=16)$('trailLength').value=data.trailLength;
+    if(Number.isInteger(Number(data.trailOpacity))&&Number(data.trailOpacity)>=10&&Number(data.trailOpacity)<=100)$('trailOpacity').value=data.trailOpacity;
+    if(['tip','middle','hilt'].includes(data.trailFrom))$('trailFrom').value=data.trailFrom;
+  }catch(e){console.error('Could not restore local creator draft:',e);msg('Local draft could not be restored: '+e.message)}
+}
+
+/* ---------- drawing ---------- */
+/* Render the real character crop using the same anchors as the game overlays. */
+function drawBase(){
+  const cat=$('cat').value;
+  if(cat==='sword'){
+    ctx.save();ctx.scale(CELL,CELL);
+    swordAt(ctx,6,16,1,16,0);
+    ctx.restore();return;
+  }
+  const look={skin:'#ffd9b0',hair:'#3a2210',shirt:'#ff8a2a',pants:'#a8470a'};
+  const templateCtx=templateCanvas.getContext('2d');
+  templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
+  fig(templateCtx,34,54,1,look,{st:0,armed:0,len:16,ph:.6,noBreath:true});
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(templateCanvas,22,23,24,32,0,0,cv.width,cv.height);
+}
+
+function draw(){
+  ctx.fillStyle='#120a1e';ctx.fillRect(0,0,cv.width,cv.height);
+  drawBase();
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const c=grid[y*W+x];
+    if(c){ctx.fillStyle=c;ctx.fillRect(x*CELL,y*CELL,CELL,CELL)}
+  }
+  ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=1;
+  for(let i=0;i<=W;i++){ctx.beginPath();ctx.moveTo(i*CELL+.5,0);ctx.lineTo(i*CELL+.5,cv.height);ctx.stroke()}
+  for(let j=0;j<=H;j++){ctx.beginPath();ctx.moveTo(0,j*CELL+.5);ctx.lineTo(cv.width,j*CELL+.5);ctx.stroke()}
+}
+
+function cellAt(e){
+  const r=cv.getBoundingClientRect();
+  const x=Math.floor((e.clientX-r.left)*W/r.width),y=Math.floor((e.clientY-r.top)*H/r.height);
+  return(x<0||y<0||x>=W||y>=H)?null:{x,y};
+}
+function pushUndo(){undo.push(grid.slice());if(undo.length>60)undo.shift()}
+function paint(x,y,c){
+  grid[y*W+x]=c;
+  if($('sym').checked)grid[y*W+(W-1-x)]=c;
+}
+function floodFill(sx,sy,target,fill){
+  if(target===fill)return;
+  const stack=[[sx,sy]];
+  while(stack.length){
+    const [x,y]=stack.pop();
+    if(x<0||y<0||x>=W||y>=H)continue;
+    const i=y*W+x;
+    if(grid[i]!==target)continue;
+    grid[i]=fill;
+    stack.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+  }
+}
+function act(p,start){
+  if(tool==='pick'){
+    const c=grid[p.y*W+p.x];
+    if(c){color=c;$('col').value=c}
+    setTool('draw');return;
+  }
+  if(tool==='fill'){
+    if(!start)return;
+    const t=grid[p.y*W+p.x];
+    floodFill(p.x,p.y,t,color);
+    draw();return;
+  }
+  paint(p.x,p.y,tool==='erase'?null:color);
+  draw();
+}
+function setTool(t){
+  tool=t;
+  document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+}
+function fillSkinShirt(){
+  const shirtColor=$('skinShirtColor').value;
+  const templateCtx=templateCanvas.getContext('2d');
+  templateCtx.clearRect(0,0,templateCanvas.width,templateCanvas.height);
+  fig(templateCtx,34,54,1,{skin:'#00ff00',hair:'#000000',shirt:'#ff00ff',pants:'#0000ff'},{st:0,armed:0,len:16,ph:.6,noBreath:true});
+  const pixels=templateCtx.getImageData(22,23,W,H).data;
+  let painted=0;
+  pushUndo();
+  for(let i=0;i<W*H;i++){
+    const p=i*4;
+    if(pixels[p]===255&&pixels[p+1]===0&&pixels[p+2]===255&&pixels[p+3]){
+      grid[i]=shirtColor;
+      painted++;
+    }
+  }
+  if(!painted){undo.pop();draw();return msg('Could not find shirt pixels in the template')}
+  draw();persistLocalDraft();msg('Shirt color applied; hand and skin colors are unchanged',true);
+}
+
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  const p=cellAt(e);if(!p)return;
+  if(tool!=='pick')pushUndo();
+  painting=true;act(p,true);
+  try{cv.setPointerCapture(e.pointerId)}catch(error){console.warn('Could not capture drawing pointer:',error)}
+});
+cv.addEventListener('pointermove',e=>{
+  if(!painting||tool==='fill'||tool==='pick')return;
+  const p=cellAt(e);if(p)act(p,false);
+});
+const finishPaint=()=>{painting=false;persistLocalDraft()};
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,finishPaint));
+
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('col').oninput=e=>{color=e.target.value;setTool('draw')};
+$('skinShirtColor').oninput=persistLocalDraft;
+$('fillSkinShirt').onclick=fillSkinShirt;
+$('trail').oninput=()=>{draw();persistLocalDraft()};
+function updateTrailControls(){
+  $('trailLengthValue').textContent=$('trailLength').value+' (off at 0)';
+  $('trailOpacityValue').textContent=$('trailOpacity').value+'%';
+  persistLocalDraft();
+}
+$('trailLength').oninput=updateTrailControls;
+$('trailOpacity').oninput=updateTrailControls;
+$('trailFrom').onchange=updateTrailControls;
+const CAT_HINT={skin:'Template is a guide only; paint all parts you want visible. Use Skin shirt color in Tools to fill shirt pixels without recoloring hands. Unpainted areas are transparent in game.',hair:'Draw hair on the character; it follows the head in game',shirt:'Draw on the shirt; art follows the torso and arms in game',pants:'Draw on the pants; art follows the hips and legs in game',sword:'Your art becomes the sword sprite; its normal game hitbox stays unchanged'};
+function updateCatHint(){const h=$('catHint'),isSkin=$('cat').value==='skin';if(h){h.textContent=CAT_HINT[$('cat').value]||'';draw()}$('skinAnimationLabel').hidden=!isSkin;$('skinAnimationField').hidden=!isSkin;$('skinShirtTools').classList.toggle('hide',!isSkin);$('skinShirtHint').classList.toggle('hide',!isSkin)}
+function setSkinAnimation(id){
+  pendingSkinAnimation=typeof id==='string'?id:'';
+  const select=$('skinAnimation');
+  if(Array.from(select.options).some(option=>option.value===pendingSkinAnimation))select.value=pendingSkinAnimation;
+}
+function loadSkinAnimations(){
+  const status=$('skinAnimationStatus');
+  return Promise.all([db.ref('catalog/items').once('value'),db.ref('shop/items').once('value')]).then(([catalogSnapshot,shopSnapshot])=>{
+    const data=Object.assign({},catalogSnapshot.val()||{},shopSnapshot.val()||{}),skins=Object.entries(data).filter(([,item])=>item&&item.cat==='skin').sort((a,b)=>String(a[1].name||a[0]).localeCompare(String(b[1].name||b[0])));
+    const select=$('skinAnimation');
+    select.innerHTML='<option value="">Default animation</option>';
+    skins.forEach(([key,item])=>{
+      const sourceId=String(item.id||key),apply=item.apply||{},mapped={demon:'demon',ember:'demon',angel:'angel',frost:'angel',gold:'muscle',ghost:'vampire',void:'vampire'};
+      const theme=apply.animTheme||apply.form||mapped[apply.fx]||'hero',option=document.createElement('option');
+      option.value=sourceId;option.textContent=String(item.name||sourceId);
+      option.dataset.animation=String(apply.premiumAnim||sourceId);option.dataset.theme=['demon','angel','vampire','muscle'].includes(theme)?theme:'hero';
+      select.appendChild(option);
+    });
+    const desired=pendingSkinAnimation;
+    if(desired&&skins.some(([key,item])=>String(item.id||key)===desired))select.value=desired;
+    else if(desired){pendingSkinAnimation='';status.textContent='Saved animation skin is no longer in the shop; choose another.';return}
+    pendingSkinAnimation=select.value;
+    status.textContent=skins.length?skins.length+' game skins available as animation sources.':'No game skins are available yet.';
+  }).catch(error=>{
+    console.error('Could not load skin animation sources:',error);
+    status.textContent='Could not load game skins: '+error.message;
+  });
+}
+$('skinAnimation').onchange=()=>{pendingSkinAnimation=$('skinAnimation').value;persistLocalDraft()};
+ $('cat').onchange=()=>{updateCatHint();persistLocalDraft()};
+restoreLocalDraft();
+updateTrailControls();
+updateCatHint();
+
+const pal=$('pal');
+PAL.forEach(c=>{
+  const b=document.createElement('button');b.className='sw';b.style.background=c;b.title=c;
+  b.onclick=()=>{color=c;$('col').value=c;setTool('draw')};
+  pal.appendChild(b);
+});
+
+$('undo').onclick=()=>{const g=undo.pop();if(g){grid=g;draw();persistLocalDraft()}};
+$('clear').onclick=()=>{pushUndo();grid=new Array(W*H).fill(null);draw();persistLocalDraft()};
+$('name').oninput=persistLocalDraft;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}});
+
+/* ---------- encode / decode: 24x32 cells, "-" = empty ---------- */
+function encode(){return grid.map(c=>c?c.slice(1).toLowerCase():'-').join(',')}
+function decode(s){
+  const parts=String(s||'').split(',');
+  return Array.from({length:W*H},(_,i)=>{const v=parts[i];return v&&v!=='-'?'#'+v:null});
+}
+
+/* ---------- account + saving ---------- */
+$('lgn').onclick=()=>{
+  const n=cleanName($('an').value);
+  if(n.length<3)return msg('Name needs 3+ letters or numbers');
+  auth.signInWithEmailAndPassword(emailOf(n),$('ap').value)
+    .then(()=>msg('Logged in',true))
+    .catch(e=>msg(e.message));
+};
+$('logout').onclick=()=>{
+  auth.signOut().then(()=>{
+    cid=null;createdAt=0;grid=new Array(W*H).fill(null);undo=[];
+    $('mine').innerHTML='<option value="">My creations...</option>';
+    $('an').value='';$('ap').value='';
+    draw();persistLocalDraft();msg('Logged out');
+  }).catch(e=>msg('Log out failed: '+e.message));
+};
+
+auth.onAuthStateChanged(async u=>{
+  $('loginBox').classList.toggle('hide',!!u);
+  $('logoutRow').classList.toggle('hide',!u);
+  if(!u)return;
+  let admin=false;
+  try{admin=(await db.ref('admins/'+u.uid).once('value')).val()===true}catch(e){}
+  msg('Signed in | uid '+u.uid+' | admin: '+(admin?'YES':'NO'),admin);
+  loadSkinAnimations();
+  refreshList();
+});
+
+function refreshList(){
+  const u=auth.currentUser;if(!u)return;
+  db.ref('creations/'+u.uid).once('value').then(s=>{
+    const all=s.val()||{};
+    const sel=$('mine');
+    sel.innerHTML='<option value="">My creations...</option>';
+    Object.keys(all).forEach(id=>{
+      const o=document.createElement('option');
+      o.value=id;o.textContent=(all[id].name||'unnamed')+' ['+(all[id].status||'draft')+']';
+      sel.appendChild(o);
+    });
+  }).catch(e=>msg('Could not load your creations: '+e.message));
+}
+
+$('newBtn').onclick=()=>{
+  cid=null;createdAt=0;grid=new Array(W*H).fill(null);undo=[];
+  $('name').value='';$('cat').value='skin';$('skinShirtColor').value='#ff8a2a';setSkinAnimation('');$('trail').value='#ffd24a';$('trailLength').value='6';$('trailOpacity').value='75';$('trailFrom').value='tip';updateTrailControls();updateCatHint();persistLocalDraft();msg('New creation');
+};
+
+$('load').onclick=()=>{
+  const u=auth.currentUser;if(!u)return msg('Log in first');
+  const id=$('mine').value;if(!id)return msg('Pick a creation to load');
+  db.ref('creations/'+u.uid+'/'+id).once('value').then(s=>{
+    const c=s.val();if(!c)return msg('Not found');
+    cid=id;createdAt=c.createdAt||0;grid=decode(c.pixels);undo=[];
+    $('name').value=c.name||'';$('cat').value=c.category||'skin';setSkinAnimation(c.skinAnimation||'');updateCatHint();
+    if(/^#[0-9a-fA-F]{6}$/.test(c.skinShirtColor||''))$('skinShirtColor').value=c.skinShirtColor;
+    if(c.trail)$('trail').value=c.trail;
+    if(c.trailLength!==undefined)$('trailLength').value=c.trailLength;
+    if(c.trailOpacity!==undefined)$('trailOpacity').value=c.trailOpacity;
+    if(c.trailFrom)$('trailFrom').value=c.trailFrom;
+    updateTrailControls();
+    draw();persistLocalDraft();msg('Loaded '+(c.name||'creation'),true);
+  }).catch(e=>msg(e.message));
+};
+
+function save(status){
+  const u=auth.currentUser;if(!u)return msg('Log in first');
+  const name=$('name').value.trim();
+  if(name.length<2||name.length>24)return msg('Name needs 2 to 24 characters');
+  if(!grid.some(c=>c))return msg('Draw something first');
+  const trail=$('trail').value;
+  if(!/^#[0-9a-fA-F]{6}$/.test(trail))return msg('Trail color is invalid');
+  const animationOption=$('skinAnimation').options[$('skinAnimation').selectedIndex];
+  if($('cat').value==='skin'&&pendingSkinAnimation&&!animationOption.value)return msg('Wait for the selected skin animation to load before saving');
+  if(!cid)cid=db.ref('creations/'+u.uid).push().key;
+  const now=Date.now();
+  if(!createdAt)createdAt=now;
+  const data={name,category:$('cat').value,pixels:encode(),skinAnimation:$('cat').value==='skin'?(pendingSkinAnimation||''):'',skinAnimationSeed:$('cat').value==='skin'&&animationOption.value?(animationOption.dataset.animation||animationOption.value):'',skinAnimationTheme:$('cat').value==='skin'&&animationOption.value?(animationOption.dataset.theme||'hero'):'',skinShirtColor:$('cat').value==='skin'?$('skinShirtColor').value:'',trail,trailLength:Number($('trailLength').value),trailOpacity:Number($('trailOpacity').value),trailFrom:$('trailFrom').value,status,createdAt,updatedAt:now};
+  db.ref('creations/'+u.uid+'/'+cid).set(data)
+    .then(()=>{msg(status==='pending'?'Submitted for review':'Draft saved',true);refreshList()})
+    .catch(e=>msg(e.message));
+}
+$('draft').onclick=()=>save('draft');
+$('submit').onclick=()=>save('pending');
+
+draw();
+</script>
+</body>
+</html>

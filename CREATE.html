@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyrm Duel Admin - Shop</title>
+<style>
+body{font:13px "Courier New",monospace;background:#120a1e;color:#f4eeff;margin:0;padding:16px}
+h1{color:#ff8a2a;margin:0 0 10px}
+h2{color:#ffd24a;font-size:15px;margin:6px 0}
+.box{background:#2a1a3a;border:2px solid #6a4a8a;border-radius:6px;padding:12px;margin-bottom:12px}
+input,select,textarea,button{font:inherit;background:#1a1030;color:#fff;border:2px solid #6a4a8a;border-radius:4px;padding:6px 8px}
+button{cursor:pointer}button:hover{background:#ff8a2a;color:#1a1030}
+textarea{width:100%;height:70px;box-sizing:border-box}
+.g{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;align-items:center;max-width:720px}
+.g input:not([type=checkbox]),.g select{width:100%;box-sizing:border-box}
+.list>div{padding:6px 0;border-bottom:1px solid #4a3a5a;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.chip{display:inline-block;background:#1a1030;border:1px solid #6a4a8a;border-radius:4px;padding:2px 6px;margin:2px}
+.hide{display:none!important}
+.tabs button{margin-right:6px}.tabs button.on{background:#ff8a2a;color:#1a1030}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.gc{background:#1a1030;border:2px solid #6a4a8a;border-radius:4px;padding:6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.gc.in{border-color:#7dff7a}
+.thumb{width:96px;height:120px;image-rendering:pixelated;background:#2a1a3a;border:1px solid #6a4a8a;display:block}
+.cratePrize{display:grid;grid-template-columns:52px minmax(150px,1fr) 105px 90px 70px;gap:8px;align-items:center;padding:6px;border-bottom:1px solid #4a3a5a}
+.cratePrize .thumb{width:44px;height:55px}
+.cratePrize input{width:100%;box-sizing:border-box}
+.cratePrize small{text-align:right}
+.cratePreview{max-height:300px;overflow:auto;background:#1a1030;border:1px solid #6a4a8a;border-radius:4px}
+@media(max-width:600px){.cratePrize{grid-template-columns:36px minmax(48px,1fr) 56px 45px 46px;gap:3px;font-size:10px}.cratePrize .thumb{width:32px;height:40px}.cratePrize small{text-align:center}}
+#msg{color:#ffb12a;min-height:18px;margin:8px 0}
+small{color:#cdbfe8}
+</style><base target="_blank">
+</head><body>
+<h1>WYRM DUEL ADMIN</h1>
+<div id="msg"></div>
+
+<div class="box" id="loginBox">
+  <h2>Log in</h2>
+  <div class="row"><input id="an" placeholder="login name"><input id="ap" type="password" placeholder="password"><button id="lgn">LOG IN</button></div>
+  <small>Use the same name and password as in the game.</small>
+</div>
+
+<div id="panel" class="hide">
+  <div class="box"><div class="row"><small id="who"></small><button id="out">LOG OUT</button></div></div>
+  <div class="row tabs">
+    <button data-t="users" class="on">USERS</button>
+    <button data-t="catalog">CATALOG (610+ ITEMS)</button>
+    <button data-t="shop">SHOP ITEMS</button>
+    <button data-t="crates">PRIZE CRATES</button>
+    <button data-t="creations">CREATIONS (PENDING)</button>
+  </div>
+
+  <!-- USERS -->
+  <div id="t_users" class="box">
+    <h2>Find a user by login name</h2>
+    <div class="row"><input id="uname" placeholder="login name"><button id="find">FIND</button></div>
+    <div id="uinfo"></div>
+  </div>
+
+  <!-- CATALOG: every possible item with a picture; add or remove from the shop -->
+  <div id="t_catalog" class="box hide">
+    <h2>Catalog - pick what goes in the item shop</h2>
+    <div class="row">
+      <select id="gcat"><option value="all">All categories</option><option value="hair">Hair</option><option value="skin">Skin</option><option value="shirt">Shirts</option><option value="pants">Pants</option><option value="sword">Swords</option></select>
+      <select id="gstate"><option value="all">All items</option><option value="in">In shop only</option><option value="out">Not in shop</option></select>
+      <button id="build">BUILD CATALOG (610 ITEMS)</button>
+      <button id="addall">ADD ALL 610 TO SHOP</button>
+      <button id="rmall">REMOVE ALL FROM SHOP</button>
+    </div>
+    <small id="gcount"></small>
+    <div id="grid" class="grid"></div>
+  </div>
+
+  <!-- SHOP ITEMS: edit what is in the shop, prices, limited time -->
+  <div id="t_shop" class="box hide">
+    <h2>Shop items (what players can buy now)</h2>
+    <div class="row"><button id="newIt">NEW ITEM</button></div>
+    <div id="ilist" class="list"></div>
+    <h2 id="fh">New item</h2>
+    <div class="g">
+      <label>Name</label><input id="f_name" type="text">
+      <label>Category</label><select id="f_cat"><option value="hair">hair</option><option value="skin">skin</option><option value="shirt">shirt</option><option value="pants">pants</option><option value="sword">sword</option></select>
+      <label>Rarity</label><select id="f_rar"></select>
+      <label>Price (coins)</label><input id="f_price" type="number" min="0">
+      <label>Available from</label><input id="f_from" type="datetime-local">
+      <label>Available until</label><input id="f_until" type="datetime-local">
+      <label>On sale</label><label><input id="f_act" type="checkbox" checked style="width:auto"> active</label>
+      <label>Look changes (JSON)</label><textarea id="f_apply"></textarea>
+    </div>
+    <p><small>Style keys: hs (hair 0-99), ss (shirt 0-99), ps (pants 0-99), sw (sword 0-99), sk (skin mark 0-199), form (demon, angel, vampire, muscle), and skin (tone color). fx gives a kill effect: demon, angel, void, gold, frost, ghost, or ember. Legendary, Exclusive, and Dev skins get a unique premium animation automatically, shaped by their form/effect. Example: {"form":"vampire","fx":"ghost"}. Empty "from" or "until" means no time limit.</small></p>
+    <div class="row"><button id="save">SAVE ITEM</button><button id="del">DELETE ITEM</button><span id="imsg"></span></div>
+  </div>
+
+  <div id="t_crates" class="box hide">
+    <h2>Timed prize crate</h2>
+    <small>Publish one crate for everyone. Its timer starts when you save it. Prize luck is a relative weight; the actual chance is shown for each item.</small>
+    <div class="row"><button id="newCrate">NEW CRATE</button><button id="deleteCrate">DELETE CURRENT CRATE</button><small id="crateLiveStatus"></small></div>
+    <div class="g">
+      <label>Crate name</label><input id="crateName" maxlength="40" type="text" placeholder="Limited-time crate">
+      <label>Duration (hours)</label><input id="crateHours" type="number" min="0.1" max="8760" step="0.1" value="24">
+      <label>Price (1 open)</label><input id="cratePrice1" type="number" min="0" step="1" value="100">
+      <label>Price (10 opens)</label><input id="cratePrice10" type="number" min="0" step="1" value="900">
+    </div>
+    <h2 style="margin-top:14px">Choose prizes and luck</h2>
+    <div class="row"><select id="crateItemSelect" style="min-width:0;max-width:100%;flex:1 1 190px"></select><button id="addCrateItem">ADD PRIZE</button></div>
+    <small id="crateOddsSummary"></small>
+    <div id="cratePrizeRows" class="cratePreview"></div>
+    <div class="row"><button id="saveCrate">PUBLISH CRATE</button><small id="crateEditStatus"></small></div>
+    <h2 style="margin-top:14px">Current crate</h2>
+    <div id="currentCrateStatus"></div>
+  </div>
+  <!-- CREATIONS: player-made items waiting for review -->
+  <div id="t_creations" class="box hide">
+    <h2>Player creations - approve or reject</h2>
+    <small>Approved items go into the shop with the price and rarity you set here.</small>
+    <div id="creationCount" style="margin:6px 0"></div>
+    <div id="creationList"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+let T=0;const HS=[27,15,6];
+</script>
+<script src="render.js?v=19"></script>
+<script>
+/* same Firebase project as index.html: keep these two in sync */
+const FB={apiKey:"AIzaSyC2DHZ7TPWjhcWrhploqr8-WaJBW2Gl8ZM",authDomain:"game-a4944.firebaseapp.com",databaseURL:"https://game-a4944-default-rtdb.europe-west1.firebasedatabase.app",projectId:"game-a4944",storageBucket:"game-a4944.firebasestorage.app",messagingSenderId:"61044227706",appId:"1:61044227706:web:94eaca9b4946bb6903c5c3"};
+if(!firebase.apps.length)firebase.initializeApp(FB);
+const auth=firebase.auth(),db=firebase.database();
+const $=id=>document.getElementById(id);
+const RC=['Common','Rare','Epic','Legendary','Exclusive','Dev'];
+const PRICE={Common:50,Rare:150,Epic:400,Legendary:900,Exclusive:1500,Dev:3000};
+const CATNAME={hair:'Hair',skin:'Skin',shirt:'Shirts',pants:'Pants',sword:'Swords'};
+const DEFAULT_LOOK={skin:'#ffd9b0',hair:'#3a2210',shirt:'#ff8a2a',pants:'#a8470a'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msg=m=>{$('msg').textContent=m||''};
+const emailOf=n=>n.trim().toLowerCase()+'@wyrm.game';
+const cleanName=s=>(s||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+const toLocal=t=>{const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const fromLocal=s=>s?new Date(s).getTime():0;
+let shopItems={},catItems={},target=null,editing=null,currentCrate=null,cratePrizes=[],crateEditorMode='view';
+
+/* ---------- the 500-item catalog: 5 categories x 100 styles ---------- */
+const HAIR_FAM=['Short','Spiky','Long','Ponytail','Mohawk','Bun','Bowl','Swept','Hood','Topknot'];
+const HAIR_VAR=['Classic','Wild','Sharp','Tied','Long','Shine','Bold','Dark','Rough','Royal'];
+const SHIRT_FAM=['Tee','V-Neck','Hoodie','Tabard','Vest','Sash Tunic','Armor Plate','Robe','Collar Cape','Bandolier'];
+const SHIRT_PAT=['Plain','Stripes','Pinstripes','Trim','Belted','Checker','Dotted','Dark Shoulders','Emblem','Two-Tone'];
+const PANT_FAM=['Straight','Baggy','Skinny','Cuffed','Striped','Greaves','Kilt','Cargo','Sashed','Two-Tone'];
+const ACC_NAME=['Gold','Red','Blue','Green','White','Purple','Orange','Black','Pink','Teal'];
+const SWORD_FAM=['Straight','Katana','Broadsword','Dagger','Serrated','Flame','Frost','Twin-Edge','Rune','Scythe'];
+const SWORD_PAL=['Steel','Ice','Fire','Venom','Obsidian','Gilded','Shadow','Blood','Royal','Jade'];
+const SKIN_FAM=['Plain','Freckled','Scarred','War Paint','Armband','Glow','Bruised','Face Stripes','Ember Veins','Frost Cracks','Demon','Angel','Vampire','Muscle','Royal','Cyber','Lava','Plague','Ghost','Abyss'];
+const SKIN_TONE=['Porcelain','Sand','Olive','Bronze','Umber','Ebony','Frost','Ember','Rose','Mint','Gold','Silver','Crimson','Azure','Emerald','Violet','Bone','Ash','Neon','Candy'];
+function build500(){
+  const out={};
+  const rar=i=>i<50?'Common':i<75?'Rare':i<90?'Epic':i<96?'Legendary':i<99?'Exclusive':'Dev';
+  const rar2=i=>i<120?'Rare':i<150?'Epic':i<180?'Legendary':i<195?'Exclusive':'Dev';
+  const mk=(cat,i,name,apply,r)=>{r=r||rar(i);const id=cat+'_'+i,look=Object.assign({},apply);
+    if(cat==='skin'&&RC.indexOf(r)>RC.indexOf('Epic'))look.premiumAnim=id;
+    out[id]={id,name,cat,rarity:r,price:PRICE[r],active:true,from:0,until:0,apply:look}};
+  for(let s=0;s<100;s++){
+    const v=s/10|0,f=s%10;
+    const fx=['ember','frost','void','gold','ghost','angel'][s%6];
+    mk('skin',s,SKIN_TONE[v]+' '+SKIN_FAM[f],{skin:SKIN_TONES[v%10],sk:s,fx});
+    mk('hair',s,HAIR_FAM[f]+' - '+HAIR_VAR[v],{hs:s});
+    mk('shirt',s,SHIRT_FAM[f]+' - '+SHIRT_PAT[v],{ss:s});
+    mk('pants',s,PANT_FAM[f]+' - '+ACC_NAME[v],{ps:s});
+    mk('sword',s,SWORD_PAL[v]+' '+SWORD_FAM[f],{sw:s});
+  }
+  /* 100 extra full skins (sk 100-199): themed families with kill effects */
+  const FX2=['demon','angel','void','gold','gold','void','ember','void','ghost','void'];
+  for(let s=100;s<200;s++){
+    const v=s/10|0,f=s%10,ap={skin:SKIN_TONES[v%10],sk:s,fx:FX2[f]};
+    if(f<4)ap.form=['demon','angel','vampire','muscle'][f];
+    mk('skin',s,SKIN_TONE[v]+' '+SKIN_FAM[f+10],ap,rar2(s));
+  }
+  /* Dev skins: big name, big effect */
+  [['dev_demon','DEMON',{skin:'#8a1020',sk:100,form:'demon',fx:'demon'}],
+   ['dev_angel','ANGEL',{skin:'#f5e8d0',sk:101,form:'angel',fx:'angel'}],
+   ['dev_void','VOID WALKER',{skin:'#3a2a5a',sk:102,fx:'void'}],
+   ['dev_gold','GOLDEN EMPEROR',{skin:'#e8c04a',sk:114,form:'muscle',fx:'gold'}],
+   ['dev_frost','FROSTBITE',{skin:'#cfe8f5',sk:116,fx:'frost'}],
+   ['dev_ghost','GHOST',{skin:'#e8e8f0',sk:118,fx:'ghost'}],
+   ['dev_abyss','ABYSS LORD',{skin:'#1a1030',sk:119,fx:'void'}],
+   ['dev_ember','EMPEROR EMBER',{skin:'#c8581a',sk:115,form:'demon',fx:'ember'}],
+   ['dev_vampire','VAMPIRE',{skin:'#c68e5a',sk:102,form:'vampire',fx:'ghost'}],
+   ['dev_muscle','MUSCLE KING',{skin:'#a8703f',sk:103,form:'muscle',fx:'gold'}]
+  ].forEach(([id,name,apply])=>{out[id]={id,name,cat:'skin',rarity:'Dev',price:PRICE.Dev,active:true,from:0,until:0,apply:Object.assign({},apply,{premiumAnim:id})}});
+  return out;
+}
+
+/* ---------- picture of an item on the fencer ---------- */
+function previewOf(it){return Object.assign({},DEFAULT_LOOK,it.apply||{})}
+function thumb(it){const c=document.createElement('canvas');c.width=48;c.height=60;c.className='thumb';portrait(c,previewOf(it),'sword');return c}
+
+$('f_rar').innerHTML=RC.map(r=>'<option>'+r+'</option>').join('');
+
+/* ---------- login ---------- */
+$('lgn').onclick=()=>auth.signInWithEmailAndPassword(emailOf($('an').value),$('ap').value).then(()=>msg('')).catch(e=>msg(e.message));
+$('out').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async u=>{
+  if(!u){$('loginBox').classList.remove('hide');$('panel').classList.add('hide');return}
+  const a=await db.ref('admins/'+u.uid).once('value');
+  const ok=a.val()===true;
+  $('loginBox').classList.toggle('hide',ok);
+  $('panel').classList.toggle('hide',!ok);
+  if(!ok){msg('Not an admin. Your uid is '+u.uid+'. In the Firebase console add admins/'+u.uid+' = true, then log in again.');return}
+  msg('');
+  $('who').textContent='Admin signed in | uid '+u.uid;
+  db.ref('shop/items').on('value',s=>{shopItems=s.val()||{};renderList();renderGrid();renderCrateItemOptions();if(target)$('find').click()});
+  db.ref('catalog/items').on('value',s=>{catItems=s.val()||{};renderGrid();renderUserGiveOptions();renderCrateItemOptions()});
+  db.ref('crates/current').on('value',s=>{currentCrate=s.val()||null;renderCurrentCrate();if(crateEditorMode==='view')loadCrateEditor(currentCrate)},e=>{
+    currentCrate=null;renderCurrentCrate();$('currentCrateStatus').textContent='Could not load current crate: '+e.message;console.error('Could not load current prize crate:',e);
+  });
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['users','catalog','shop','crates','creations'].forEach(t=>$('t_'+t).classList.toggle('hide',b.dataset.t!==t));
+});
+
+/* ---------- users ---------- */
+$('find').onclick=async()=>{
+  const n=cleanName($('uname').value);target=null;
+  if(!n)return;
+  const id=(await db.ref('names/'+n).once('value')).val();
+  if(!id){$('uinfo').textContent='No user with that name';return}
+  target=id;
+  const u=(await db.ref('users/'+id).once('value')).val()||{};
+  renderUser(n,u);
+};
+function allItems(){return Object.assign({},catItems,shopItems)}
+function renderUserGiveOptions(){if($('gi'))$('gi').innerHTML=userOpts()}
+function userOpts(){const all=allItems();return Object.keys(all).map(id=>'<option value="'+esc(id)+'">'+esc(all[id].name)+' ('+esc(all[id].rarity)+')</option>').join('')}
+function renderCrateItemOptions(){
+  const select=$('crateItemSelect');if(!select)return;
+  const items=allItems();
+  select.innerHTML='<option value="">Choose a catalog item...</option>'+Object.keys(items).sort((a,b)=>String(items[a].name).localeCompare(String(items[b].name))).map(id=>'<option value="'+esc(id)+'">'+esc(items[id].name)+' ('+esc(items[id].rarity||'Common')+') - '+esc(id)+'</option>').join('');
+}
+function loadCrateEditor(crate){
+  crateEditorMode=crate?'edit':'view';
+  cratePrizes=crate&&Array.isArray(crate.prizes)?crate.prizes.map(p=>({id:p.id,item:p.item,weight:Number(p.weight)})).filter(p=>p.id&&p.item):[];
+  $('crateName').value=crate&&crate.name||'';
+  $('crateHours').value=crate&&Number(crate.durationHours)>0?crate.durationHours:24;
+  $('cratePrice1').value=crate&&Number.isFinite(Number(crate.price1))?crate.price1:100;
+  $('cratePrice10').value=crate&&Number.isFinite(Number(crate.price10))?crate.price10:900;
+  $('crateEditStatus').textContent=crate?'Editing the current crate.':'Create a crate and publish it when ready.';
+  $('saveCrate').textContent=crate?'SAVE CRATE':'PUBLISH CRATE';
+  renderCratePrizes();
+}
+function renderCratePrizes(){
+  const box=$('cratePrizeRows');box.innerHTML='';
+  cratePrizes.forEach((prize,index)=>{
+    const row=document.createElement('div');row.className='cratePrize';
+    row.appendChild(thumb(prize.item));
+    const name=document.createElement('b');name.textContent=prize.item.name||prize.id;row.appendChild(name);
+    const weight=document.createElement('label');weight.textContent='Luck weight ';
+    const input=document.createElement('input');input.type='number';input.min='0.001';input.step='0.1';input.value=Number.isFinite(prize.weight)&&prize.weight>0?prize.weight:1;input.setAttribute('aria-label','Luck weight for '+(prize.item.name||prize.id));
+    input.oninput=()=>{cratePrizes[index].weight=Number(input.value);updateCrateOdds()};weight.appendChild(input);row.appendChild(weight);
+    const odds=document.createElement('small');odds.dataset.odds=String(index);row.appendChild(odds);
+    const remove=document.createElement('button');remove.type='button';remove.textContent='REMOVE';remove.onclick=()=>{cratePrizes.splice(index,1);renderCratePrizes()};row.appendChild(remove);
+    box.appendChild(row);
+  });
+  updateCrateOdds();
+}
+function updateCrateOdds(){
+  const total=cratePrizes.reduce((sum,p)=>sum+(Number.isFinite(p.weight)&&p.weight>0?p.weight:0),0);
+  cratePrizes.forEach((p,i)=>{const label=document.querySelector('[data-odds="'+i+'"]');if(label)label.textContent=total>0&&p.weight>0?(p.weight/total*100).toFixed(2)+'% chance':'Invalid weight'});
+  $('crateOddsSummary').textContent=total>0?'Total luck weight: '+total+' | chances are normalized from the weights above.':'Add prizes with a positive luck weight.';
+}
+function renderCurrentCrate(){
+  const status=$('currentCrateStatus'),live=$('crateLiveStatus');if(!status)return;
+  if(!currentCrate){status.textContent='No crate is currently published.';status.dataset.crateId='';live.textContent='';$('deleteCrate').disabled=true;return}
+  const left=Number(currentCrate.endsAt)-Date.now(),active=currentCrate.active!==false&&left>0;
+  const ends=Number(currentCrate.endsAt);
+  const key=String(currentCrate.id||'current');
+  if(status.dataset.crateId!==key){
+    status.textContent='';status.dataset.crateId=key;
+    const summary=document.createElement('span');summary.dataset.crateSummary='1';status.appendChild(summary);
+    status.appendChild(document.createElement('br'));
+    const edit=document.createElement('button');edit.type='button';edit.textContent='EDIT CURRENT';edit.onclick=()=>{loadCrateEditor(currentCrate);$('t_crates').scrollIntoView()};
+    status.appendChild(edit);
+  }
+  status.querySelector('[data-crate-summary]').textContent=(currentCrate.name||'Prize crate')+' | '+(active?'LIVE':'EXPIRED')+' | '+(Number.isFinite(ends)?'ends '+new Date(ends).toLocaleString():'no valid end time')+' | '+(Array.isArray(currentCrate.prizes)?currentCrate.prizes.length:0)+' prizes';
+  live.textContent=active?'Live until '+new Date(ends).toLocaleString():'Current crate expired or inactive.';
+  $('deleteCrate').disabled=false;
+}
+$('addCrateItem').onclick=()=>{
+  const id=$('crateItemSelect').value,item=allItems()[id];
+  if(!id||!item)return $('crateEditStatus').textContent='Choose an item first.';
+  if(cratePrizes.some(p=>p.id===id))return $('crateEditStatus').textContent='That item is already in this crate.';
+  cratePrizes.push({id,item:Object.assign({},item),weight:1});$('crateEditStatus').textContent='';renderCratePrizes();
+};
+$('newCrate').onclick=()=>{
+  crateEditorMode='new';cratePrizes=[];$('crateName').value='';$('crateHours').value=24;$('cratePrice1').value=100;$('cratePrice10').value=900;
+  $('crateEditStatus').textContent='A new crate will replace the current one when published.';$('saveCrate').textContent='PUBLISH CRATE';renderCratePrizes();$('t_crates').scrollIntoView();
+};
+$('deleteCrate').onclick=()=>{
+  if(!currentCrate||!confirm('Delete the current crate for all players?'))return;
+  db.ref('crates/current').remove().then(()=>{crateEditorMode='view';cratePrizes=[];$('crateEditStatus').textContent='Current crate deleted.'}).catch(e=>{$('crateEditStatus').textContent='Could not delete crate: '+e.message});
+};
+$('saveCrate').onclick=()=>{
+  const name=$('crateName').value.trim(),hours=Number($('crateHours').value),price1=Number($('cratePrice1').value),price10=Number($('cratePrice10').value);
+  if(!name||name.length>40)return $('crateEditStatus').textContent='Enter a crate name (up to 40 characters).';
+  if(!Number.isFinite(hours)||hours<0.1||hours>8760)return $('crateEditStatus').textContent='Duration must be between 0.1 and 8760 hours.';
+  if(!Number.isSafeInteger(price1)||price1<0||!Number.isSafeInteger(price10)||price10<0)return $('crateEditStatus').textContent='Opening prices must be whole, non-negative coin amounts.';
+  if(!cratePrizes.length)return $('crateEditStatus').textContent='Add at least one prize.';
+  if(cratePrizes.some(p=>!Number.isFinite(p.weight)||p.weight<=0||p.weight>1000000||!p.item||!Number.isFinite(Number(p.item.price))||Number(p.item.price)<0))return $('crateEditStatus').textContent='Every prize needs a valid positive luck weight and item price.';
+  if(crateEditorMode==='new'&&currentCrate&&!confirm('Publishing replaces the current crate for everyone. Continue?'))return;
+  const preserveStart=crateEditorMode==='edit'&&currentCrate&&Number(currentCrate.durationHours)===hours&&Number(currentCrate.startedAt)>0&&Number(currentCrate.endsAt)>Date.now();
+  const startedAt=preserveStart?Number(currentCrate.startedAt):Date.now();
+  const crate={id:crateEditorMode==='edit'&&currentCrate?currentCrate.id:'crate_'+Date.now().toString(36),name,durationHours:hours,startedAt,endsAt:startedAt+hours*3600000,price1,price10,active:true,updatedAt:Date.now(),
+    prizes:cratePrizes.map(p=>({id:p.id,item:Object.assign({},p.item),weight:p.weight}))};
+  $('saveCrate').disabled=true;$('crateEditStatus').textContent='Publishing...';
+  db.ref('crates/current').set(crate).then(()=>{crateEditorMode='view';$('crateEditStatus').textContent='Crate published.'}).catch(e=>{$('crateEditStatus').textContent='Could not publish crate: '+e.message}).finally(()=>$('saveCrate').disabled=false);
+};
+setInterval(renderCurrentCrate,1000);
+function renderUser(n,u){
+  const own=u.items||{},all=allItems();
+  const chips=Object.keys(own).filter(k=>own[k]).map(k=>'<span class="chip">'+esc(all[k]?all[k].name:k)+' <button data-rm="'+esc(k)+'">x</button></span>').join('');
+  $('uinfo').innerHTML='<p>Login: <b>'+esc(n)+'</b> | Display name: <b>'+esc(u.name||n)+'</b> | Coins: <b>'+(u.coins??0)+'</b></p>'+
+    '<div class="row"><input id="amt" type="number" value="100" style="width:110px"><button id="addc">GIVE COINS</button><button id="takec">TAKE COINS</button></div>'+
+    '<div class="row"><button id="giveall">GIVE ALL SHOP ITEMS</button><button id="takeall">REMOVE ALL ITEMS</button></div>'+
+    '<div class="row"><select id="gi">'+userOpts()+'</select><button id="gib">GIVE THIS ITEM</button></div>'+
+    '<p>Items: '+(chips||'<small>none</small>')+'</p>';
+  $('addc').onclick=()=>coins(+$('amt').value);
+  $('takec').onclick=()=>coins(-(+$('amt').value));
+  $('giveall').onclick=()=>{const ids=Object.keys(shopItems);if(!ids.length)return msg('The shop is empty. Add items from the CATALOG tab first.');
+    const up={};ids.forEach(id=>up[id]=true);db.ref('users/'+target+'/items').update(up).then(()=>{msg(ids.length+' items given');$('find').click()}).catch(e=>msg(e.message))};
+  $('takeall').onclick=()=>{if(confirm('Remove every item from this user?'))db.ref('users/'+target+'/items').remove().then(()=>$('find').click())};
+  $('gib').onclick=()=>{if($('gi').value)db.ref('users/'+target+'/items/'+$('gi').value).set(true).then(()=>$('find').click()).catch(e=>msg(e.message))};
+  $('uinfo').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>db.ref('users/'+target+'/items/'+b.dataset.rm).remove().then(()=>$('find').click()));
+}
+function coins(d){
+  if(!target||!d||isNaN(d))return;
+  db.ref('users/'+target+'/coins').transaction(c=>Math.max(0,(c||0)+d)).then(()=>$('find').click()).catch(e=>msg(e.message));
+}
+
+/* ---------- catalog gallery with pictures ---------- */
+$('gcat').onchange=renderGrid;$('gstate').onchange=renderGrid;
+function renderGrid(){
+  const box=$('grid');if(!box)return;box.innerHTML='';
+  const cat=$('gcat').value,st=$('gstate').value;
+  const list=Object.values(catItems).filter(it=>(cat==='all'||it.cat===cat)&&(st==='all'||(st==='in')===!!shopItems[it.id]));
+  $('gcount').textContent=list.length+' shown | '+Object.keys(catItems).length+' in catalog | '+Object.keys(shopItems).length+' in shop';
+  if(!Object.keys(catItems).length){box.innerHTML='<small>Catalog is empty. Press BUILD CATALOG (500 ITEMS).</small>';return}
+  list.forEach(it=>{
+    const inShop=!!shopItems[it.id];
+    const d=document.createElement('div');d.className='gc'+(inShop?' in':'');
+    const n=document.createElement('b');n.textContent=it.name;n.style.color=({Common:'#bbbbbb',Rare:'#4fc3ff',Epic:'#b56cff',Legendary:'#ffb12a',Exclusive:'#ff4a7a',Dev:'#fff3a0'})[it.rarity]||'#fff';
+    const s=document.createElement('small');s.textContent=it.rarity+' | '+(CATNAME[it.cat]||it.cat)+' | '+it.price+' coins';
+    const b=document.createElement('button');b.textContent=inShop?'REMOVE FROM SHOP':'ADD TO SHOP';
+    b.onclick=()=>inShop?db.ref('shop/items/'+it.id).remove():db.ref('shop/items/'+it.id).set(Object.assign({},it,{active:true,from:0,until:0}));
+    d.append(thumb(it),n,s,b);box.appendChild(d);
+  });
+}
+$('build').onclick=()=>{
+  if(!confirm('Build the 500-item catalog? This replaces the catalog list (shop items stay as they are).'))return;
+  db.ref('catalog/items').set(build500()).then(()=>msg('Catalog built: 610 items (600 styles + 10 dev skins)')).catch(e=>msg(e.message));
+};
+$('addall').onclick=()=>{if(!Object.keys(catItems).length)return msg('Build the catalog first');
+  const up={};Object.values(catItems).forEach(it=>up[it.id]=Object.assign({},it,{active:true,from:0,until:0}));
+  db.ref('shop/items').update(up).then(()=>msg('All catalog items are in the shop')).catch(e=>msg(e.message))};
+$('rmall').onclick=()=>{if(confirm('Remove EVERYTHING from the shop? (Players keep what they own.)'))db.ref('shop/items').remove().then(()=>msg('Shop is empty'))};
+
+/* ---------- shop item list and editor ---------- */
+function renderList(){
+  const box=$('ilist');box.innerHTML='';
+  Object.values(shopItems).sort((a,b)=>RC.indexOf(a.rarity)-RC.indexOf(b.rarity)).forEach(it=>{
+    const d=document.createElement('div');
+    d.innerHTML='<b>'+esc(it.name)+'</b><small>'+esc(it.cat)+' | '+esc(it.rarity)+' | '+it.price+' coins | '+(it.active===false?'OFF':'ON')+(it.until?' | until '+new Date(it.until).toLocaleString():'')+'</small><button>EDIT</button>';
+    d.querySelector('button').onclick=()=>fill(it);
+    box.appendChild(d);
+  });
+  if(!box.children.length)box.innerHTML='<small>The shop is empty. Add items from the CATALOG tab.</small>';
+}
+function fill(it){
+  editing=it?it.id:null;
+  $('fh').textContent=it?'Edit: '+it.name:'New item';
+  $('f_name').value=it?it.name:'';
+  $('f_cat').value=it?it.cat:'hair';
+  $('f_rar').value=it?it.rarity:'Common';
+  $('f_price').value=it?it.price:PRICE.Common;
+  $('f_act').checked=it?it.active!==false:true;
+  $('f_from').value=it&&it.from?toLocal(it.from):'';
+  $('f_until').value=it&&it.until?toLocal(it.until):'';
+  $('f_apply').value=JSON.stringify(it?(it.apply||{}):{hs:0});
+  $('imsg').textContent='';
+}
+$('newIt').onclick=()=>{fill(null);$('t_shop').scrollIntoView()};
+$('f_rar').onchange=()=>{if(!editing)$('f_price').value=PRICE[$('f_rar').value]};
+$('save').onclick=()=>{
+  let apply;
+  try{apply=JSON.parse($('f_apply').value||'{}')}catch(e){return $('imsg').textContent='Look JSON is not valid'}
+  if(!apply||typeof apply!=='object'||Array.isArray(apply))return $('imsg').textContent='Look JSON must be an object';
+  const name=$('f_name').value.trim();
+  if(!name)return $('imsg').textContent='Name is needed';
+  const cat=$('f_cat').value,rarity=$('f_rar').value;
+  const id=editing||(cat+'_'+Date.now().toString(36));
+  if(cat==='skin'&&RC.indexOf(rarity)>RC.indexOf('Epic'))apply.premiumAnim=apply.premiumAnim||id;
+  else delete apply.premiumAnim;
+  const it={id,name,cat,rarity,price:+$('f_price').value||0,
+    active:$('f_act').checked,from:fromLocal($('f_from').value),until:fromLocal($('f_until').value),apply};
+  db.ref('shop/items/'+id).set(it).then(()=>{$('imsg').textContent='Saved';fill(it)}).catch(e=>$('imsg').textContent=e.message);
+};
+$('del').onclick=()=>{
+  if(!editing)return;
+  if(confirm('Remove this item from the shop? Players who already own it keep it.'))db.ref('shop/items/'+editing).remove().then(()=>fill(null));
+};
+fill(null);
+
+/* ---------- creations: review player submissions ---------- */
+let allCreations={};
+function drawPixels(c,pixels){
+  const g=c.getContext('2d'),W=24,H=32,s=c.width/W;
+  g.clearRect(0,0,c.width,c.height);
+  const parts=String(pixels||'').split(',');
+  for(let i=0;i<W*H;i++){
+    const v=parts[i];if(!v||v==='-')continue;
+    g.fillStyle='#'+v;g.fillRect((i%W)*s,Math.floor(i/W)*s,s,s);
+  }
+}
+function renderCreations(){
+  const box=$('creationList');if(!box)return;box.innerHTML='';
+  const rows=[];
+  Object.keys(allCreations).forEach(uid=>{
+    const byCid=allCreations[uid]||{};
+    Object.keys(byCid).forEach(cid=>rows.push({uid,cid,c:byCid[cid]}));
+  });
+  const pending=rows.filter(r=>r.c&&r.c.status==='pending');
+  $('creationCount').textContent=pending.length+' pending | '+rows.length+' total';
+  if(!pending.length){box.innerHTML='<small>No pending creations.</small>';return}
+  pending.sort((a,b)=>(a.c.createdAt||0)-(b.c.createdAt||0)).forEach(r=>box.appendChild(creationCard(r)));
+}
+function creationCard(r){
+  const d=document.createElement('div');d.className='box';
+  const cv=document.createElement('canvas');cv.width=96;cv.height=128;
+  cv.style.cssText='image-rendering:pixelated;background:#120a1e;border:1px solid #6a4a8a;display:block';
+  if(r.c.category==='skin')drawCustomPreview(cv,r.c.pixels,'skin');
+  else drawPixels(cv,r.c.pixels);
+  const info=document.createElement('div');
+  info.innerHTML='<b>'+esc(r.c.name)+'</b><br><small>'+esc(r.c.category)+' | by '+esc(r.uid)+' | trail '+esc(r.c.trail||'-')+'</small>';
+  const rar=document.createElement('select');rar.innerHTML=RC.map(x=>'<option>'+x+'</option>').join('');rar.value='Common';
+  const price=document.createElement('input');price.type='number';price.min='0';price.value=PRICE.Common;price.style.width='100px';
+  rar.onchange=()=>{price.value=PRICE[rar.value]};
+  const ok=document.createElement('button');ok.textContent='APPROVE TO SHOP';
+  const no=document.createElement('button');no.textContent='REJECT';
+  const st=document.createElement('small');
+  ok.onclick=()=>approveCreation(r,rar.value,+price.value,st);
+  no.onclick=()=>db.ref('creations/'+r.uid+'/'+r.cid+'/status').set('rejected').then(()=>st.textContent='Rejected').catch(e=>st.textContent=e.message);
+  const row=document.createElement('div');row.className='row';row.append(rar,price,ok,no,st);
+  d.append(cv,info,row);return d;
+}
+function approveCreation(r,rarity,price,st){
+  const id='custom_'+r.cid;
+  const animationSeed=String(r.c.skinAnimationSeed||r.c.skinAnimation||'');
+  if(r.c.category==='skin'&&r.c.skinAnimation&&!/^[A-Za-z0-9._-]{1,128}$/.test(animationSeed)){
+    st.textContent='Selected skin animation is invalid';return;
+  }
+  const animationTheme=['demon','angel','vampire','muscle'].includes(r.c.skinAnimationTheme)?r.c.skinAnimationTheme:'hero';
+  const apply={
+    pixels:r.c.pixels,trail:r.c.trail||'#ffd24a',
+    trailLength:Number.isFinite(Number(r.c.trailLength))?Math.max(0,Math.min(16,Math.round(Number(r.c.trailLength)))):6,
+    trailOpacity:Number.isFinite(Number(r.c.trailOpacity))?Math.max(10,Math.min(100,Number(r.c.trailOpacity))):75,
+    trailFrom:['tip','middle','hilt'].includes(r.c.trailFrom)?r.c.trailFrom:'tip',
+    custom:true
+  };
+  if(r.c.category==='skin'&&/^#[0-9a-fA-F]{6}$/.test(r.c.skinShirtColor||''))apply.skinShirtColor=r.c.skinShirtColor;
+  if(r.c.category==='skin'&&r.c.skinAnimation){apply.premiumAnim=animationSeed;apply.animTheme=animationTheme}
+  const it={id,name:r.c.name,cat:r.c.category,rarity,
+    price:Number.isFinite(price)&&price>=0?Math.round(price):0,
+    active:true,from:0,until:0,creator:r.uid,
+    apply};
+  db.ref('shop/items/'+id).set(it)
+    .then(()=>db.ref('creations/'+r.uid+'/'+r.cid).update({status:'approved',shopId:id,approvedAt:Date.now()}))
+    .then(()=>{st.textContent='Added to shop as '+id})
+    .catch(e=>{st.textContent=e.message});
+}
+auth.onAuthStateChanged(u=>{
+  if(!u)return;
+  db.ref('creations').on('value',s=>{allCreations=s.val()||{};renderCreations()},e=>{
+    $('creationCount').textContent='Could not load creations: '+e.message;
+  });
+});
+</script>
+</body></html>
